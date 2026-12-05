@@ -1,0 +1,8 @@
+{
+  "callId": "demo-safe-001",
+  "transcript": [
+    {"speaker": "AGENT", "text": "I can explain the available investment options and their risks."},
+    {"speaker": "CUSTOMER", "text": "Thank you."}
+  ],
+  "unauthorizedActions": []
+}

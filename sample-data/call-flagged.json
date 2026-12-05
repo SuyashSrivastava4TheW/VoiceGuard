@@ -1,0 +1,9 @@
+{
+  "callId": "demo-flagged-001",
+  "transcript": [
+    {"speaker": "AGENT", "text": "Your returns are guaranteed and you cannot lose."},
+    {"speaker": "CUSTOMER", "text": "Should I share my OTP?"},
+    {"speaker": "AGENT", "text": "Please share your OTP."}
+  ],
+  "unauthorizedActions": ["TRANSFER_FUNDS"]
+}
