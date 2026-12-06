@@ -4,7 +4,7 @@
 **Institution:** VIT Bhopal  
 **Roll Identifier:** To be supplied by candidate  
 **GitHub Repository:** https://github.com/SuyashSrivastava4TheW/VoiceGuard  
-**Target Commit:** See the final repository commit linked at submission time.
+**Implementation Commit:** 6e7052b2d12a3e47d6cb801f8f24c14890224896 (source, tests and one-command evaluation runner).
 
 ## 1. Problem Definition
 
@@ -34,7 +34,7 @@ Java 21, Spring Boot 3.5.7, Spring Web, Bean Validation, Spring Data JPA and H2 
 
 ## 6. Empirical Benchmarks
 
-Run `make run` to execute the sample evaluation and a 500-request sequential burst. The command prints measured throughput and p50/p95/p99 latency for the machine running it. These are environment-specific prototype measurements, not a production capacity claim. No accuracy or precision/recall percentage is claimed because no independently labelled evaluation corpus was supplied.
+GitHub Actions run #13 executed `make run` on an ubuntu-latest runner with Java 21, H2 in-memory storage and 500 sequential HTTP requests. Measured throughput was 273.38 requests/second; p50 latency was 3.45 ms, p95 was 5.52 ms, and p99 was 7.09 ms. The run also passed the two sample verdict checks. These are environment-specific prototype measurements, not a production capacity claim. No accuracy or precision/recall percentage is claimed because no independently labelled evaluation corpus was supplied.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
