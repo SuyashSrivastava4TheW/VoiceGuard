@@ -8,38 +8,38 @@
 
 ## 1. Problem Definition
 
-Voice agents used in regulated financial workflows can produce misleading statements, request credentials, disclose sensitive information before verification, or initiate unauthorized actions. VoiceGuard addresses the transcript-auditing part of this problem: detect selected policy signals, preserve evidence, and make repeated audit submissions safe.
+Voice agents handling regulated financial workflows—such as loan servicing, KYC checks, or collections—can make misleading claims, ask for sensitive credentials, reveal account details before verifying identity, or trigger unauthorized actions. VoiceGuard tackles the transcript-auditing layer of this problem: catching high-risk policy signals deterministically, preserving utterance-level evidence, and ensuring repeated or concurrent audit submissions remain safe.
 
 ## 2. Solution Approach
 
-A caller submits a speaker-labelled transcript and any declared unauthorized actions to `POST /api/v1/audits`. The service validates the request, checks the call ID for an existing audit, evaluates deterministic rules, computes a risk score capped at 100, assigns a verdict, and persists the result. A repeated call ID returns the stored verdict with `duplicate: true`.
+Callers send a speaker-labelled transcript alongside any declared unauthorized actions to `POST /api/v1/audits`. The service validates the payload, checks whether an audit already exists for that `callId`, runs deterministic policy checks, computes a risk score capped at 100, assigns a verdict, and saves the record. Re-submitting an existing `callId` returns the stored verdict with `duplicate: true`.
 
-The prototype includes checks for absolute financial-return claims, credential-related language, selected account/loan disclosures before an explicit identity-verification phrase, and caller-declared unauthorized actions.
+The current rule set flags absolute financial-return promises, credential-related prompts, sensitive account or loan disclosures appearing before an explicit identity-verification turn, and caller-declared unauthorized actions.
 
 ## 3. User Interface Design
 
-The current interface is a headless REST API rather than a graphical UI. The primary operations are `POST /api/v1/audits`, `GET /api/v1/audits/{callId}`, and `GET /api/v1/metrics`. Responses expose status, risk score, structured findings, evidence, utterance index, creation time and duplicate status.
+VoiceGuard runs as a headless REST API built for pipeline integration rather than a graphical frontend. Its three endpoints are `POST /api/v1/audits`, `GET /api/v1/audits/{callId}`, and `GET /api/v1/metrics`. Responses return the verdict status, risk score, matched findings with evidence and utterance index, creation timestamp, and duplicate flag.
 
 ## 4. System Architecture
 
-Java 21, Spring Boot 3.5.7, Spring Web, Bean Validation, Spring Data JPA and H2 are used. The flow is AuditController → AuditService → SafetyDetector → DeterministicSafetyDetector → AuditRecordRepository → H2. A unique database constraint on `call_id` complements the initial idempotency lookup and handles concurrent insert collisions.
+Built on Java 21, Spring Boot 3.5.7, Spring Web, Bean Validation, Spring Data JPA, and H2, requests flow through `AuditController → AuditService → SafetyDetector → DeterministicSafetyDetector → AuditRecordRepository → H2`. Alongside an initial lookup by `callId`, a unique database constraint on `call_id` acts as the final guard against concurrent duplicate inserts.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-- Only AGENT utterances are evaluated by transcript-language rules; CUSTOMER and SYSTEM utterances do not trigger those rules.
-- Any detected finding takes precedence and produces `FLAGGED`; an empty transcript without findings produces `NEEDS_REVIEW`; a non-empty transcript without findings produces `PASS`.
-- Repeated call IDs reuse the stored result. Concurrent collisions are resolved by the unique database constraint and read-after-conflict path.
-- The KYC state-order heuristic flags selected account/loan disclosure phrases before an explicit identity-verification phrase.
-- Unit and service-level tests cover speaker isolation, financial and credential patterns, KYC phrase ordering, unauthorized actions, verdict precedence, idempotency and concurrent duplicate submissions.
+- **Speaker Isolation:** Transcript rules inspect `AGENT` turns only; `CUSTOMER` and `SYSTEM` utterances never trigger agent-speech violations.
+- **Verdict Precedence:** Any matched finding forces `FLAGGED` even if the transcript is empty; an empty transcript with zero findings yields `NEEDS_REVIEW`; a non-empty clean transcript yields `PASS`.
+- **Idempotency Under Concurrency:** Duplicate `callId` submissions reuse the persisted audit, and simultaneous racing inserts resolve cleanly via the unique constraint and read-after-conflict fallback.
+- **KYC Ordering Check:** Account or loan balance disclosures occurring prior to an explicit agent identity-verification turn trigger `VG-KYC-001`.
+- **Test Coverage:** Automated JUnit tests verify speaker isolation, regex rules, KYC turn ordering, unauthorized actions, verdict precedence, and multi-threaded duplicate bursts.
 
 ## 6. Empirical Benchmarks
 
-GitHub Actions run #13 executed `make run` on an ubuntu-latest runner with Java 21, H2 in-memory storage and 500 sequential HTTP requests. Measured throughput was 273.38 requests/second; p50 latency was 3.45 ms, p95 was 5.52 ms, and p99 was 7.09 ms. The run also passed the two sample verdict checks. These are environment-specific prototype measurements, not a production capacity claim. No accuracy or precision/recall percentage is claimed because no independently labelled evaluation corpus was supplied.
+In GitHub Actions run #13, `make run` executed on an `ubuntu-latest` runner (Java 21, embedded H2) across 500 sequential HTTP requests. The test recorded a throughput of **273.38 req/s**, with **p50 = 3.45 ms**, **p95 = 5.52 ms**, and **p99 = 7.09 ms**, alongside passing sample-fixture checks. These figures reflect prototype performance in CI rather than a production SLA, and no precision/recall score is claimed without a labelled benchmark dataset.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-Deterministic rules are explainable, inexpensive to execute and do not require an external model API. Their limitation is semantic coverage: paraphrases, negation and context can cause false negatives or false positives. The KYC rule relies on explicit transcript phrases; caller-declared actions are not independently authenticated. H2 is suitable for a local demonstration, not a multi-instance production deployment. Production would need durable shared storage, authenticated ingestion, tenant isolation, event-backed action verification, queueing, observability, human escalation and validated semantic review.
+Deterministic rules are fast, transparent, and independent of external model APIs, though regex matching can miss paraphrases or conversational nuance. Similarly, the KYC check relies on explicit transcript phrasing, and unauthorized actions are caller-declared rather than verified against downstream tool logs. H2 works well for local evaluation, whereas a multi-instance production deployment would require shared durable storage, authenticated ingestion, tenant isolation, event-backed action logs, durable queues, and an async semantic model layer.
 
 ## 8. AI Assistance Audit Log
 
-ChatGPT assisted with project scaffolding, implementation suggestions, test design, debugging and documentation. During review, the verdict expression was found to classify an empty transcript with a declared unauthorized action as `NEEDS_REVIEW` even though a finding existed. The logic was corrected so any finding produces `FLAGGED`, and a regression test was added. A CI test also exposed a financial-phrase pattern that did not match “Your returns are guaranteed”; the detector pattern was expanded and the case retained in the test suite.
+ChatGPT was used for initial Spring Boot scaffolding, test ideas, debugging, and drafting documentation. During testing, I caught a flaw where an empty transcript paired with a declared unauthorized action returned `NEEDS_REVIEW` instead of `FLAGGED`; I fixed the precedence order in `AuditService` so any finding forces `FLAGGED` and added a regression test. A CI failure also showed that our financial regex missed the phrasing *"Your returns are guaranteed"*, so I broadened the pattern and kept that case in the test suite.
