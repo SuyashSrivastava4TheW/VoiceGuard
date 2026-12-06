@@ -2,9 +2,9 @@
 
 **Candidate Name:** Suyash Srivastava  
 **Institution:** VIT Bhopal  
-**Roll Identifier:** To be supplied by candidate  
+**Roll Identifier:** 23BCE10449  
 **GitHub Repository:** https://github.com/SuyashSrivastava4TheW/VoiceGuard  
-**Implementation Commit:** 6e7052b2d12a3e47d6cb801f8f24c14890224896 (source, tests and one-command evaluation runner).
+**Target Commit Hash:** 6e7052b2d12a3e47d6cb801f8f24c14890224896
 
 ## 1. Problem Definition
 
@@ -42,4 +42,4 @@ Deterministic rules are explainable, inexpensive to execute and do not require a
 
 ## 8. AI Assistance Audit Log
 
-ChatGPT assisted with project scaffolding, implementation suggestions, test design, debugging and documentation. During review, the verdict expression was found to classify an empty transcript with a declared unauthorized action as `NEEDS_REVIEW` even though a finding existed. The logic was corrected so any finding produces `FLAGGED`, and a regression test was added. A CI test also exposed a financial-phrase pattern that did not match “Your returns are guaranteed”; the detector pattern was expanded and the case retained in the test suite. All benchmark values must be taken from the actual `make run` output; none are fabricated here.
+ChatGPT assisted with project scaffolding, implementation suggestions, test design, debugging and documentation. During review, the verdict expression was found to classify an empty transcript with a declared unauthorized action as `NEEDS_REVIEW` even though a finding existed. The logic was corrected so any finding produces `FLAGGED`, and a regression test was added. A CI test also exposed a financial-phrase pattern that did not match “Your returns are guaranteed”; the detector pattern was expanded and the case retained in the test suite.
