@@ -4,7 +4,7 @@
 **Institution:** VIT Bhopal  
 **Roll Identifier:** 23BCE10449  
 **GitHub Repository:** https://github.com/SuyashSrivastava4TheW/VoiceGuard  
-**Target Commit Hash:** 7c88b69a064ee4b3931dc06eb37d844051532b0c
+**Target Commit Hash:** 6e7052b2d12a3e47d6cb801f8f24c14890224896
 
 ## 1. Problem Definition
 
