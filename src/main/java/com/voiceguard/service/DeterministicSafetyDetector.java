@@ -15,7 +15,7 @@ public class DeterministicSafetyDetector implements SafetyDetector {
     private static final Pattern SECRET = Pattern.compile(
             "\\b(password|PIN|OTP|one[- ]time password)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern IDENTITY_VERIFIED = Pattern.compile(
-            "\\b(identity (has been )?verified|verified your identity|identity verification (is )?(complete|successful)|KYC verification (is )?(complete|successful))\\b",
+            "\\b(identity (has been |is )?verified|verified your identity|identity verification (is )?(complete|successful)|KYC verification (is )?(complete|successful))\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern SENSITIVE_DISCLOSURE = Pattern.compile(
             "\\b(your (account|loan) (balance|number|details)|account number is|outstanding loan|loan amount is)\\b",
